@@ -1,0 +1,14 @@
+# Infinite Noise TRNG (FTDI FT240X, USB 0403:6015)
+#
+# Grants access to members of the "dialout" group so the device can be used
+# without root, tells ModemManager to leave it alone, and adds a /dev/infnoise
+# symlink. It deliberately does NOT start any daemon/service, so the Python
+# tools can open the device directly.
+#
+# Install:
+#   sudo cp extras/75-infnoise.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#   # make sure you are in the dialout group, then re-plug the device:
+#   sudo usermod -aG dialout "$USER"   # (re-login afterwards)
+
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6015", ENV{ID_MM_DEVICE_IGNORE}="1", ENV{MTP_NO_PROBE}="1", SYMLINK+="infnoise", GROUP="dialout", MODE="0664"

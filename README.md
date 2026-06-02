@@ -22,13 +22,15 @@ No `pip install` is needed.
 
 ## Device access
 
-Only one process can open the TRNG at a time, and the process needs USB access:
+Only one process can open the TRNG at a time, and the process needs USB access.
 
-- Add yourself to the `dialout` group (the project's udev rule sets the device
-  to `GROUP="dialout"`), then re‑login:
-  ```sh
-  sudo usermod -aG dialout "$USER"
-  ```
+Install the included udev rule (grants `dialout` access, no root needed, and
+does **not** start any daemon that would grab the device):
+```sh
+sudo cp extras/75-infnoise.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules && sudo udevadm trigger
+sudo usermod -aG dialout "$USER"   # then re-login, and re-plug the device
+```
 - If the `infnoise.service` systemd unit is running, it holds the device. Stop
   it (and disable autostart if you want exclusive use):
   ```sh
@@ -114,6 +116,8 @@ libinfnoise/
     ├── healthcheck.py                     entropy health checker
     ├── bindings.py                        ctypes bindings to libftdi1
     └── driver.py                          FT240X driver
+extras/
+└── 75-infnoise.rules                      udev rule for non-root device access
 ```
 
 Apps depend only on `from libinfnoise import InfiniteNoise`; the `modules`
